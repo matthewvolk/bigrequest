@@ -118,6 +118,7 @@ const categoryImage = await bc.v3.POST('/catalog/categories/{category_id}/image'
 const oauth = bigrequest.oauth({
   clientId: 'YOUR_CLIENT_ID',
   clientSecret: 'YOUR_CLIENT_SECRET',
+  // Optional if you only call oauth.verify(); required for oauth.authorize()
   authCallback: 'https://devtools.bigcommerce.com/my/apps',
 });
 

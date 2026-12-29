@@ -6,6 +6,10 @@ import { BigRequestError } from './error';
 const oauthConfigSchema = z.object({
   clientId: z.string().min(1),
   clientSecret: z.string().min(1),
+  authCallback: z.string().url().optional(),
+});
+
+const authCallbackSchema = z.object({
   authCallback: z.string().url(),
 });
 
@@ -25,6 +29,20 @@ export const oauth = (config: z.infer<typeof oauthConfigSchema>) => {
   });
 
   const authorize = async (query: z.infer<typeof authCallbackQuerySchema>) => {
+    const authCallbackConfig = authCallbackSchema.safeParse({
+      authCallback: oauthConfig.data.authCallback,
+    });
+
+    if (!authCallbackConfig.success) {
+      throw new BigRequestError(
+        `Invalid OAuth config: ${JSON.stringify(
+          authCallbackConfig.error.flatten().fieldErrors,
+          null,
+          2,
+        )}`,
+      );
+    }
+
     const authCallbackQuery = authCallbackQuerySchema.safeParse(query);
 
     if (!authCallbackQuery.success) {
@@ -50,7 +68,7 @@ export const oauth = (config: z.infer<typeof oauthConfigSchema>) => {
         context: authCallbackQuery.data.context,
         scope: authCallbackQuery.data.scope,
         grant_type: 'authorization_code',
-        redirect_uri: oauthConfig.data.authCallback,
+        redirect_uri: authCallbackConfig.data.authCallback,
       }),
     });
 
